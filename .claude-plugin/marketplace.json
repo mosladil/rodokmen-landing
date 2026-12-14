@@ -1,0 +1,15 @@
+{
+  "name": "rodokmen-landing",
+  "description": "Veřejná úvodní stránka rodu z dat skillu rodokmen.",
+  "owner": {
+    "name": "Miroslav Osladil",
+    "email": "mosladil@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "rodokmen-landing",
+      "source": "./",
+      "description": "Veřejná úvodní stránka rodu z dat skillu rodokmen: na počítači mapa metra, na mobilu graf větví (česky)."
+    }
+  ]
+}
