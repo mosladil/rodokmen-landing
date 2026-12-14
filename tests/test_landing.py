@@ -60,6 +60,24 @@ class Landing(unittest.TestCase):
         self.assertEqual(nadpis(cele), nadpis(mene))
         self.assertLess(len(mene), len(cele))
 
+    def test_mobil_dlouha_jmena_se_vejdou(self):
+        """Graf pro mobil se rozšíří, aby se nejdelší jméno vešlo (prohlížeč ho pak zmenší na šířku displeje)."""
+        osoby = os.path.join(self.projekt, "data", "osoby.py")
+        with open(osoby, encoding="utf-8") as fh:
+            text = fh.read()
+        dlouhe = "Maxmiliána Bartoloměje Kristiána Dlouhého"
+        self.assertIn("'n': 'Josef Novák'", text, "v ukázce chybí osoba 2")
+        text = text.replace("'n': 'Josef Novák'", f"'n': '{dlouhe}'", 1)
+        with open(osoby, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        v = self.spust()
+        self.assertEqual(v.returncode, 0, v.stderr)
+        git = re.search(r'<svg class="git"[^>]*viewBox="0 0 (\d+) \d+"(.*?)</svg>', self.stranka(), re.S)
+        sirka, obsah = int(git.group(1)), git.group(2)
+        self.assertGreater(sirka, 390)
+        for x, pismo, jmeno in re.findall(r'<text class="(?:ja|h|j)" x="([\d.]+)" y="[^"]*" font-size="([\d.]+)">([^<]*)</text>', obsah):
+            self.assertLessEqual(float(x) + len(jmeno) * float(pismo) * 0.6, sirka, jmeno)
+
     def test_verze_souhlasi(self):
         with open(os.path.join(SKILL, "VERZE"), encoding="utf-8") as a, open(os.path.join(KOREN, ".claude-plugin", "plugin.json"), encoding="utf-8") as b:
             self.assertEqual(a.read().strip(), json.load(b)["version"])

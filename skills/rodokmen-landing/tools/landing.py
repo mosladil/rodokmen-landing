@@ -363,6 +363,14 @@ for i, (k, v) in enumerate(PORADI):
     dalsi = PORADI[i + 1][0] if i + 1 < len(PORADI) else 0
     y += 70 if k == 1 else 60 if dalsi in LINIE else 52 if k in LINIE else 44
 TX = max(VX.values()) + 26
+
+
+def sirka_textu(text, pismo, tucne):
+    """Odhad šířky textu v jednotkách SVG (průměrná šířka znaku bezpatkového písma, tučné o něco širší)."""
+    return len(html.unescape(text)) * pismo * (0.66 if tucne else 0.6)
+
+
+PRAVY = 390   # pravý okraj grafu: když se dlouhé jméno nevejde do 390, graf se rozšíří a prohlížeč ho zmenší na šířku displeje
 cary, hlavni, body = [], [], []
 for i, (k, v) in enumerate(PORADI):
     x, y_, H = VX[k], VY[k], k in LINIE
@@ -376,6 +384,7 @@ for i, (k, v) in enumerate(PORADI):
     if not znama(2 * k) and not znama(2 * k + 1):
         cary.append(ztraceno(x, y_, 12 if H else 3.5, 32, k, True))
     t = f'<g class="b" {cas}>'
+    PRAVY = max(PRAVY, TX + 12 + (sirka_textu(jmeno[1], 29, True) if k == 1 else sirka_textu(jmeno[k], 22 if H else 15.5, H)))
     if k == 1:
         t += (f'<circle cx="{x}" cy="{y_}" r="26" fill="{HLAVNI}" opacity=".13"/><circle cx="{x}" cy="{y_}" r="17" fill="{HLAVNI}"/>'
               f'{cislo(1, x, y_, 20)}<text class="ja" x="{TX}" y="{y_ + 10}" font-size="29">{jmeno[1]}</text>')
@@ -385,7 +394,7 @@ for i, (k, v) in enumerate(PORADI):
               f'<text class="{"h" if H else "j"}" x="{TX}" y="{y_ + (-2 if r else 5.5)}" font-size="{22 if H else 15.5}">{jmeno[k]}</text>'
               + (f'<text class="{"rh" if H else "r"}" x="{TX}" y="{y_ + (17 if H else 14)}" font-size="{15 if H else 13}">{r}</text>' if r else ""))
     body.append(t + "</g>")
-GIT = svg("git", 390, max(VY.values()) + 44, "Rod jako graf větví: nahoře nejmladší, každé dítě spojuje větev otce a větev matky",
+GIT = svg("git", PRAVY, max(VY.values()) + 44, "Rod jako graf větví: nahoře nejmladší, každé dítě spojuje větev otce a větev matky",
           "".join(cary) + "".join(hlavni) + "".join(body))
 
 # ---------- stránka: jen nadpis a obrázek ----------
