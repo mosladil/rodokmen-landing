@@ -60,6 +60,69 @@ class Landing(unittest.TestCase):
         self.assertEqual(nadpis(cele), nadpis(mene))
         self.assertLess(len(mene), len(cele))
 
+    def test_jen_otec_ma_rody_zen_bez_krestnich_jmen(self):
+        self.spust()
+        cele = self.stranka()
+        ns = {}
+        with open(os.path.join(self.projekt, "data", "osoby.py"), encoding="utf-8") as fh:
+            exec(fh.read(), ns)
+        v = self.spust("--jen-otec")
+        self.assertEqual(v.returncode, 0, v.stderr)
+        linie = self.stranka()
+        k, muzi = 1, []
+        while k in ns["P"] and ns["P"][k].get("st") != "unk":
+            muzi.append(k)
+            k *= 2
+        zeny = [2 * k + 1 for k in muzi if ns["P"].get(2 * k + 1, {}).get("st", "unk") != "unk"]
+        self.assertEqual(sorted(map(int, set(re.findall(r'class="b x o(\d+)"', linie)))), sorted(muzi + zeny))
+        self.assertIn(">Dvořáků<", linie)
+        self.assertIn(">Pokorných<", linie)
+        for k in zeny:                                          # z žen jen rod, žádné křestní jméno ani příjmení
+            for cast in ns["P"][k]["n"].split():
+                self.assertNotIn(f">{cast}", linie)
+        self.assertIn('class="b x o6"', cele)
+        nadpis = lambda s: re.search(r"<title>(.*?)</title>", s)[1]
+        self.assertEqual(nadpis(cele), nadpis(linie))
+        with open(os.path.join(self.projekt, "landing", "nastaveni.json"), "w", encoding="utf-8") as fh:
+            json.dump({"jen_otec": True}, fh)
+        self.spust()
+        self.assertEqual(self.stranka(), linie)
+        self.spust("--no-jen-otec")
+        self.assertIn('class="b x o6"', self.stranka())
+
+    def test_styl_jmena_jen_krestni_jmena_linie(self):
+        v = self.spust("--styl", "jmena")
+        self.assertEqual(v.returncode, 0, v.stderr)
+        s = self.stranka()
+        ns = {}
+        with open(os.path.join(self.projekt, "data", "osoby.py"), encoding="utf-8") as fh:
+            exec(fh.read(), ns)
+        k, linie = 1, []
+        while k in ns["P"] and ns["P"][k].get("st") != "unk":
+            linie.insert(0, " ".join(ns["P"][k]["n"].split()[:-1]))
+            k *= 2
+        self.assertEqual(re.findall(r"<li [^>]*>([^<]*)</li>", s), linie)
+        telo = re.sub(r"<[^>]+>", " ", s.split("<body>")[1])
+        self.assertNotRegex(telo, r"\d{4}|Dvořák|Pokorn")
+        self.assertNotIn("<svg class", s)
+        self.assertIn("url(data:font/ttf;base64,", s)
+        self.assertIn("font-src data:", s)
+        with open(os.path.join(self.projekt, "landing", "nastaveni.json"), "w", encoding="utf-8") as fh:
+            json.dump({"styl": "jmena"}, fh)
+        self.spust()
+        self.assertEqual(self.stranka(), s)
+        self.spust("--styl", "mapa")
+        self.assertIn('<svg class="metro"', self.stranka())
+
+    def test_bez_prepinacu_zustava_puvodni_mapa(self):
+        self.spust()
+        s = self.stranka()
+        self.assertIn('<svg class="metro"', s)
+        self.assertIn('<svg class="git"', s)
+        self.assertNotIn("@font-face", s)
+        self.spust("--styl", "mapa", "--no-jen-otec")
+        self.assertEqual(self.stranka(), s)
+
     def test_mobil_dlouha_jmena_se_vejdou(self):
         """Graf pro mobil se rozšíří, aby se nejdelší jméno vešlo (prohlížeč ho pak zmenší na šířku displeje)."""
         osoby = os.path.join(self.projekt, "data", "osoby.py")

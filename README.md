@@ -60,6 +60,8 @@ váš-rodokmen/
 | `rod` | rod do nadpisu ve 2. pádě množného čísla (Nováků); jen když se z příjmení odvodí špatně |
 | `web` | adresa stránky; bez ní se při sdílení odkazu neukáže obrázek |
 | `generaci` | kolik generací nakreslit; výchozí jsou všechny |
+| `jen_otec` | `true` = jen přímá linie po otci (otec, děd, praděd…); rody žen se připojují jen názvem, bez křestních jmen; v příkazu `--jen-otec` |
+| `styl` | `mapa` = linky a graf větví (výchozí); `jmena` = jen křestní jména přímé linie po otci, bez let a rodů žen, od drobného nejstaršího předka po velkou výchozí osobu; v příkazu `--styl jmena` |
 | `vystup` | jiná složka pro výstup, relativní k rodokmenu; výchozí je `landing/web` |
 
 Když má rodokmen hodně větví, je mapa na počítači drobná. Pak pomůže třeba `"generaci": 5`.
@@ -80,5 +82,5 @@ Složku `landing/` v něm založí až nástroj, stejně jako ve vašem rodokmen
 - Stránka nemá skripty, odkazy ani nic z cizích serverů. Nástroj nic neposílá na internet.
 
 ## Licence
-[MIT](LICENSE). Ukázková rodina je zkrácená z ukázky skillu [rodokmen](https://github.com/sarsonj/rodokmen-skill)
+[MIT](LICENSE). Písmo Bodoni Moda má licenci [SIL OFL 1.1](skills/rodokmen-landing/pismo/OFL.txt). Ukázková rodina je zkrácená z ukázky skillu [rodokmen](https://github.com/sarsonj/rodokmen-skill)
 (MIT, © 2026 Jindřich Šaršon).
